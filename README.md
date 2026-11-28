@@ -24,7 +24,7 @@ gcc -o robotic_control robotic_control.c
 With the QNX compiler from an SDP development environment, you can use `qcc` instead:
 
 ```sh
-qcc -o robotic_control robotic_control.c
+qcc -Vgcc_ntox86_64 -O2 -o robotic_control robotic_control.c
 ./robotic_control
 ```
 
