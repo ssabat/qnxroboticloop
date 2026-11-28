@@ -10,10 +10,34 @@ It does not control real hardware.
 On a QNX Neutrino system with a native GCC toolchain installed, run:
 
 ```sh
-gcc robotic_control.c
-./a.out
+gcc -o robotic_control robotic_control.c
+./robotic_control
 ```
+Output is exactly same as when robotic_control program was compiled with *qcc* on host and run in /tmp directory of QEMU target.
 
+[qnxuser@qnxqemu ~/solutions/qnxroboticloop]$ gcc -o robotic_control robotic_control.c
+[qnxuser@qnxqemu ~/solutions/qnxroboticloop]$ ls
+README.md  robotic_control  robotic_control.c
+[qnxuser@qnxqemu ~/solutions/qnxroboticloop]$ ./robotic_control
+Starting 1 kHz QNX robotics control loop...
+Tick 100 | Current Angle:  90.00 deg
+Tick 200 | Current Angle:  90.00 deg
+Tick 300 | Current Angle:  90.00 deg
+Tick 400 | Current Angle:  90.00 deg
+Tick 500 | Current Angle:  90.00 deg
+[qnxuser@qnxqemu ~/solutions/qnxroboticloop]$ /tmp/robotic_control
+Starting 1 kHz QNX robotics control loop...
+Tick 100 | Current Angle:  90.00 deg
+Tick 200 | Current Angle:  90.00 deg
+Tick 300 | Current Angle:  90.00 deg
+Tick 400 | Current Angle:  90.00 deg
+Tick 500 | Current Angle:  90.00 deg
+[qnxuser@qnxqemu ~/solutions/qnxroboticloop]$ ls -l robotic_control
+-rwxr-xr-x  1 qnxuser qnxuser 13760 2026-11-28 07:18 robotic_control
+[qnxuser@qnxqemu ~/solutions/qnxroboticloop]$ ls -l /tmp/robotic_control
+-rwxr-xr-x  1 qnxuser qnxuser 20880 2026-11-28 07:13 /tmp/robotic_control
+
+Both program executions display same results
 The program requires QNX-specific headers and APIs; it cannot be compiled
 with a standard Linux GCC installation. An SDP cross-compiler builds for a
 QNX target, where the resulting executable must be run.
