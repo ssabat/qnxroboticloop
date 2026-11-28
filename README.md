@@ -1,58 +1,72 @@
-# QNX robotic control loop
+# QNX Robotic Control Loop
 
-This example simulates proportional control of one robot joint on QNX
-Neutrino. The source is
-[`robotic_control.c`](https://github.com/ssabat/adftest/blob/main/robotic_control.c).
-It does not control real hardware.
+A self-contained C example that simulates proportional control of a robot joint on **QNX Neutrino**. The program does not control real hardware.
+
+[`robotic_control.c`](robotic_control.c) creates a 1 kHz timer-driven control loop using QNX real-time scheduling and IPC APIs. It moves a simulated joint toward a target angle of 90 degrees, prints progress, and exits after 500 control ticks.
+
+## Requirements
+
+- QNX Neutrino system or QNX Software Development Platform (SDP)
+- A QNX native or cross-compilation C toolchain
+- Permission to use `SCHED_FIFO` scheduling
+
+The example uses QNX-specific headers and APIs, including `sys/neutrino.h`, `sys/netmgr.h`, `ChannelCreate`, `ConnectAttach`, and `MsgReceivePulse`. It cannot be compiled with a standard Linux GCC installation unless the QNX toolchain and headers are available.
 
 ## Build and run
 
-On a QNX Neutrino system with a native GCC toolchain installed, run:
+On a QNX target with a native GCC toolchain, build and run the executable:
 
 ```sh
 gcc -o robotic_control robotic_control.c
 ./robotic_control
 ```
-Output is exactly same as when robotic_control program was compiled with *qcc* on host and run in /tmp directory of QEMU target.
 
-[qnxuser@qnxqemu ~/solutions/qnxroboticloop]$ gcc -o robotic_control robotic_control.c
-[qnxuser@qnxqemu ~/solutions/qnxroboticloop]$ ls
-README.md  robotic_control  robotic_control.c
-[qnxuser@qnxqemu ~/solutions/qnxroboticloop]$ ./robotic_control
+With the QNX compiler from an SDP development environment, you can use `qcc` instead:
+
+```sh
+qcc -o robotic_control robotic_control.c
+./robotic_control
+```
+
+For cross-compilation, build on your development host with the applicable SDP architecture target, copy the resulting executable to the QNX target, and run it there.
+
+## Example output
+
+```text
 Starting 1 kHz QNX robotics control loop...
 Tick 100 | Current Angle:  90.00 deg
 Tick 200 | Current Angle:  90.00 deg
 Tick 300 | Current Angle:  90.00 deg
 Tick 400 | Current Angle:  90.00 deg
 Tick 500 | Current Angle:  90.00 deg
-[qnxuser@qnxqemu ~/solutions/qnxroboticloop]$ /tmp/robotic_control
-Starting 1 kHz QNX robotics control loop...
-Tick 100 | Current Angle:  90.00 deg
-Tick 200 | Current Angle:  90.00 deg
-Tick 300 | Current Angle:  90.00 deg
-Tick 400 | Current Angle:  90.00 deg
-Tick 500 | Current Angle:  90.00 deg
-[qnxuser@qnxqemu ~/solutions/qnxroboticloop]$ ls -l robotic_control
--rwxr-xr-x  1 qnxuser qnxuser 13760 2026-11-28 07:18 robotic_control
-[qnxuser@qnxqemu ~/solutions/qnxroboticloop]$ ls -l /tmp/robotic_control
--rwxr-xr-x  1 qnxuser qnxuser 20880 2026-11-28 07:13 /tmp/robotic_control
+```
 
-Both program executions display same results
-The program requires QNX-specific headers and APIs; it cannot be compiled
-with a standard Linux GCC installation. An SDP cross-compiler builds for a
-QNX target, where the resulting executable must be run.
+The same results are produced when the executable is run from the project directory or copied to `/tmp` on the QNX target.
 
 ## How it works
 
-The program attempts to set `SCHED_FIFO` priority 60. If that fails, it
-reports the error and continues without the requested scheduling priority.
-It creates a channel and connection, then arms a monotonic timer to send a
-pulse every 1 ms (1 kHz). For each matching pulse, it updates the simulated
-joint toward 90 degrees using a proportional gain of 12.5. It prints the
-angle every 100 ticks and exits after 500 ticks (nominally 0.5 seconds),
-deleting the timer and detaching and destroying the IPC resources.
-Actual timing depends on the system and scheduling; the example does not
-guarantee real-time behavior.
+1. Attempts to set the thread to `SCHED_FIFO` with priority 60.
+2. Creates a QNX channel and local side-channel connection.
+3. Configures a monotonic timer to emit a control pulse every 1 ms.
+4. Receives timer pulses and updates the simulated joint with proportional control:
+
+   ```text
+   error = target_angle - current_angle
+   torque = proportional_gain * error
+   current_angle += torque * 0.01
+   ```
+
+5. Prints the angle every 100 ticks and stops after 500 ticks.
+6. Deletes the timer and releases the IPC channel and connection.
+
+| Setting | Value |
+| --- | --- |
+| Loop period | 1 ms (1 kHz) |
+| Target angle | 90 degrees |
+| Proportional gain (`kp`) | 12.5 |
+| Scheduling policy | `SCHED_FIFO` |
+| Requested priority | 60 |
+| Maximum ticks | 500 |
 
 ```mermaid
 flowchart TD
@@ -72,5 +86,6 @@ flowchart TD
     K --> L[Exit]
 ```
 
-Channel, connection, or timer setup errors are reported and terminate the
-program.
+The scheduling, channel, connection, or timer setup determines whether the program can run. If `SCHED_FIFO` cannot be assigned, the program reports the error and continues with the current scheduling policy. Channel, connection, and timer failures terminate the program.
+
+Actual timing depends on system load and scheduling; this example demonstrates the control structure but does not guarantee real-time or safety-critical behavior.
