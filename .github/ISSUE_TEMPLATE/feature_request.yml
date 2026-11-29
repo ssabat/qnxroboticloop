@@ -1,0 +1,23 @@
+name: Feature request
+description: Suggest a focused improvement to the simulation or its documentation.
+title: "[Feature]: "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or learning use case
+      description: What is missing or difficult to understand today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed improvement
+      description: Describe the desired change and how it could be verified on QNX.
+    validations:
+      required: true
+  - type: textarea
+    id: compatibility
+    attributes:
+      label: Compatibility and alternatives
+      description: Note any QNX version, toolchain, or scheduling assumptions.
