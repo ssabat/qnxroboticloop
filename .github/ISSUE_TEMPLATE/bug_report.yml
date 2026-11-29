@@ -1,0 +1,43 @@
+name: Bug report
+description: Report a reproducible problem with the QNX simulation or documentation.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Search existing issues first. This project simulates a joint and does not control hardware.
+        Remove credentials, proprietary SDK files, and sensitive target information from logs.
+  - type: input
+    id: revision
+    attributes:
+      label: Commit or branch
+      description: Run `git rev-parse HEAD` to identify the commit.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: QNX environment
+      description: Include QNX/SDP version, compiler target, target architecture, and relevant scheduling permissions.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Include the exact build command and how you ran the simulation.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior and output
+      description: Include compiler errors or sanitized program output.
+    validations:
+      required: true

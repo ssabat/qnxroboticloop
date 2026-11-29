@@ -1,8 +1,22 @@
 # QNX Robotic Control Loop
 
+[![Repository checks](https://github.com/ssabat/qnxroboticloop/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/ssabat/qnxroboticloop/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 A self-contained C example that simulates proportional control of a robot joint on **QNX Neutrino**. The program does not control real hardware.
 
 [`robotic_control.c`](robotic_control.c) creates a 1 kHz timer-driven control loop using QNX real-time scheduling and IPC APIs. It moves a simulated joint toward a target angle of 90 degrees, prints progress, and exits after 500 control ticks.
+
+## At a glance
+
+| Area | Scope |
+| --- | --- |
+| Platform | QNX Neutrino; native or SDP cross-compilation toolchain |
+| Language | C |
+| Purpose | Educational, single-joint proportional-control simulation |
+| Control trigger | Monotonic timer delivering QNX IPC pulses |
+| CI coverage | Markdown and PR whitespace, not QNX compilation or execution |
+| Hardware access | None |
 
 ## Requirements
 
@@ -89,3 +103,35 @@ flowchart TD
 The scheduling, channel, connection, or timer setup determines whether the program can run. If `SCHED_FIFO` cannot be assigned, the program reports the error and continues with the current scheduling policy. Channel, connection, and timer failures terminate the program.
 
 Actual timing depends on system load and scheduling; this example demonstrates the control structure but does not guarantee real-time or safety-critical behavior.
+
+## Troubleshooting
+
+| Symptom | Check |
+| --- | --- |
+| `sys/neutrino.h` is missing | Use a QNX toolchain and headers, not standard host GCC. |
+| Cross-compiled executable does not run | Match the compiler target to the QNX target architecture and runtime. |
+| `pthread_setschedparam` reports an error | Check scheduling permissions; the example continues without the requested policy. |
+| Channel, connection, or timer setup fails | Inspect the reported error and QNX target environment. |
+| Timing differs from 1 kHz | Review target load and scheduling; the example does not measure or guarantee jitter. |
+
+The joint update is a simplified mathematical simulation. Its integration factor is not a measured elapsed time, and the example is not a physical model of a robot arm.
+
+## Repository layout
+
+```text
+robotic_control.c  QNX timer, IPC, scheduling, and simulated joint loop
+README.md          Requirements, build/run instructions, and explanation
+CONTRIBUTING.md    Development and verification guidance
+LICENSE            MIT license for the project code
+.github/           Repository checks and issue/PR templates
+```
+
+## Contributing and verification
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, checks, and PR guidance. Use the [issue forms](https://github.com/ssabat/qnxroboticloop/issues/new/choose) for reproducible bugs and focused feature requests.
+
+GitHub Actions checks documentation formatting and whitespace introduced by PRs. A successful check does **not** establish that the program compiles or runs on QNX. Source changes require a separate QNX toolchain build and target run; there is no automated QNX runtime test suite.
+
+## License
+
+The project code is available under the [MIT license](LICENSE). QNX software, SDKs, and any third-party components remain subject to their own licenses; they are not included in this repository.
